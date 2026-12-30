@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Play Tic-tac-toe and Snake on NeelVerse or download Arcade Lab.">
+    <meta name="theme-color" content="#0f0d0c">
+    <title>Arcade Lab | NeelVerse</title>
+    <link rel="icon" href="../favicon.ico">
+    <link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="https://neelverse.github.io/">NeelVerse</a>
+        <a class="home-link" href="https://neelverse.github.io/">← Back to home</a>
+    </header>
+    <main class="shell">
+        <section class="intro">
+            <div>
+                <h1>Arcade Lab</h1>
+                <p>Play Tic-tac-toe and Snake in your browser. Share a device with a friend or challenge the computer.</p>
+                <div class="downloads">
+                    <a class="button primary" href="Arcade_Lab_Windows.zip" download>Download Windows ZIP</a>
+                    <a class="button secondary" href="Arcade_Lab_Offline.html" download>Download offline game</a>
+                </div>
+                <p class="download-note">Windows ZIP requires Python 3.11 or newer. The offline game opens in a browser.</p>
+            </div>
+            <div class="intro-art" aria-hidden="true">
+                <div class="art-grid">
+                    <span>×</span><span></span><span>○</span>
+                    <span></span><span>×</span><span></span>
+                    <span>○</span><span></span><span>×</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="arcade" aria-labelledby="game-title">
+            <aside class="library" aria-label="Choose a game">
+                <button class="game-card" type="button" data-game="tic" aria-pressed="true">
+                    <span class="game-icon" aria-hidden="true">×○</span>
+                    <span><strong>Tic-tac-toe</strong><small>Two players or computer</small></span>
+                </button>
+                <button class="game-card" type="button" data-game="snake" aria-pressed="false">
+                    <span class="game-icon snake-icon" aria-hidden="true">▰</span>
+                    <span><strong>Snake</strong><small>Solo, two players or computer</small></span>
+                </button>
+            </aside>
+
+            <div class="arena">
+                <h2 id="game-title">Tic-tac-toe</h2>
+                <div class="mode-picker" id="mode-picker" role="group" aria-label="Game mode"></div>
+                <p class="hint" id="hint"></p>
+
+                <form id="names" class="names" hidden>
+                    <div class="name-fields">
+                        <label id="first-label">Player 1
+                            <input name="first" maxlength="24" autocomplete="off">
+                        </label>
+                        <label id="second-label">Player 2
+                            <input name="second" maxlength="24" autocomplete="off">
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button class="button primary" type="submit">Play</button>
+                        <p class="hint">Names are optional.</p>
+                    </div>
+                </form>
+
+                <div id="play-area" hidden>
+                    <div class="game-toolbar">
+                        <div>
+                            <p id="status" class="status" role="status"></p>
+                            <div id="scores" class="scores" hidden></div>
+                        </div>
+                        <div class="actions">
+                            <button class="button primary" id="pause" type="button" hidden>Start</button>
+                            <button class="button secondary" id="reset" type="button">New round</button>
+                            <button class="button secondary" id="edit-names" type="button">Change names</button>
+                        </div>
+                    </div>
+                    <div class="board" id="tic-board" aria-label="Tic-tac-toe board"></div>
+                    <div id="snake-area" hidden>
+                        <canvas id="snake-board" width="600" height="450" aria-label="Snake game board"></canvas>
+                        <div class="pads" id="pads"></div>
+                    </div>
+                </div>
+                <noscript><p>Enable JavaScript to play here, or use the Windows download.</p></noscript>
+            </div>
+        </section>
+
+        <details class="history">
+            <summary>Recent results on this browser</summary>
+            <ul id="history-list"></ul>
+        </details>
+    </main>
+    <script type="module" src="arcade.js"></script>
+</body>
+</html>
