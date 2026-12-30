@@ -147,6 +147,26 @@ canvas {
 .history { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
 .history summary { cursor: pointer; color: var(--quiet); font-size: .92rem; }
 .history ul { display: grid; gap: 8px; padding-left: 1.25em; color: var(--quiet); overflow-wrap: anywhere; }
+.rooms { margin-top: 17px; }
+.room-card { border: 1px solid var(--line); border-radius: 8px; padding: 15px; background: #15110e; }
+.room-card .mode-picker { margin: 0 0 12px; }
+.room-card .name-fields { margin: 10px 0 0; align-items: end; }
+.room-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.room-label { display: block; color: var(--quiet); font-size: .84rem; }
+#room-code { font: 700 1.85rem ui-monospace, "Consolas", monospace; color: var(--gold); letter-spacing: .14em; }
+.room-seats { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0; list-style: none; color: var(--quiet); }
+.room-seats li { overflow-wrap: anywhere; max-width: 100%; }
+#server-panel { color: var(--quiet); padding: 0 0 8px; }
+#server-panel summary { cursor: pointer; }
+#server-form { align-items: end; margin-top: 10px; }
+#server-form label { flex: 1 1 230px; }
+.leaderboard-scroll { overflow-x: auto; }
+#leaderboard-table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 12px; font-size: .89rem; }
+#leaderboard-table th, #leaderboard-table td { padding: 8px; border-bottom: 1px solid var(--line); }
+#leaderboard-table th { color: var(--gold); }
+#leaderboard-table td:nth-child(2) { min-width: 125px; overflow-wrap: anywhere; }
+#leaderboard-table small { color: var(--quiet); margin-left: 6px; white-space: nowrap; }
+.desktop .downloads, .desktop .download-note { display: none; }
 .offline .downloads, .offline .download-note { display: none; }
 
 @media (max-width: 720px) {
@@ -173,7 +193,7 @@ canvas {
         <section class="intro">
             <div>
                 <h1>Arcade Lab</h1>
-                <p>Play Tic-tac-toe and Snake in your browser. Share a device with a friend or challenge the computer.</p>
+                <p>Play Tic-tac-toe and Snake. Share a device, challenge the computer, or meet a friend in an online room.</p>
                 <div class="downloads">
                     <a class="button primary" href="Arcade_Lab_Windows.zip" download>Download Windows ZIP</a>
                     <a class="button secondary" href="Arcade_Lab_Offline.html" download>Download offline game</a>
@@ -217,9 +237,52 @@ canvas {
                     </div>
                     <div class="actions">
                         <button class="button primary" type="submit">Play</button>
-                        <p class="hint">Names are optional.</p>
+                        <p class="hint" id="name-note" role="status">Names are optional.</p>
                     </div>
                 </form>
+
+                <section id="online-rooms" class="rooms" hidden aria-label="Online rooms">
+                    <form id="room-entry" class="room-card">
+                        <div class="mode-picker" role="group" aria-label="Room action">
+                            <button type="button" id="create-choice" aria-pressed="true">Create room</button>
+                            <button type="button" id="join-choice" aria-pressed="false">Join room</button>
+                        </div>
+                        <div class="name-fields">
+                            <label>Nickname<input type="text" name="nickname" maxlength="24" required autocomplete="off"></label>
+                            <label id="code-label" hidden>Room code<input type="text" name="code" maxlength="6"
+                                   autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+                        </div>
+                        <p class="hint">Use a nickname. It appears on the leaderboard after a finished match.</p>
+                        <button class="button primary" id="enter-room" type="submit">Create room</button>
+                    </form>
+                    <div id="room-lobby" class="room-card" hidden>
+                        <div class="room-bar">
+                            <div><span class="room-label">Room code</span><strong id="room-code"></strong></div>
+                            <div class="actions">
+                                <button id="copy-code" class="button secondary" type="button">Copy code</button>
+                                <button id="leave-room" class="button secondary" type="button">Leave room</button>
+                            </div>
+                        </div>
+                        <ul id="room-seats" class="room-seats"></ul>
+                        <div class="actions">
+                            <button id="room-ready" class="button primary" type="button">Ready</button>
+                            <button id="rename-choice" class="button secondary" type="button">Change nickname</button>
+                        </div>
+                        <form id="rename-form" class="name-fields" hidden>
+                            <label>New nickname<input type="text" name="nickname" maxlength="24" required autocomplete="off"></label>
+                            <button class="button primary" type="submit">Save nickname</button>
+                        </form>
+                    </div>
+                    <p id="online-status" class="hint" role="status"></p>
+                    <details id="server-panel">
+                        <summary>Room server settings</summary>
+                        <form id="server-form" class="name-fields">
+                            <label>Server origin<input name="server" type="url" required
+                                   placeholder="https://your-room-server.example"></label>
+                            <button class="button secondary" type="submit">Connect</button>
+                        </form>
+                    </details>
+                </section>
 
                 <div id="play-area" hidden>
                     <div class="game-toolbar">
@@ -242,6 +305,22 @@ canvas {
                 <noscript><p>Enable JavaScript to play here, or use the Windows download.</p></noscript>
             </div>
         </section>
+
+        <details class="history" id="leaderboard-panel">
+            <summary>Global leaderboard</summary>
+            <p class="hint">Rankings are shared by everyone using the same room server and count completed online matches.</p>
+            <div class="actions">
+                <button class="button secondary" id="refresh-leaderboard" type="button">Refresh rankings</button>
+                <p id="leaderboard-status" class="hint" role="status"></p>
+            </div>
+            <div class="leaderboard-scroll">
+                <table hidden id="leaderboard-table">
+                    <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Wins</th>
+                        <th scope="col">Draws</th><th scope="col">Played</th><th scope="col" id="leader-score">Best score</th></tr></thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </details>
 
         <details class="history">
             <summary>Recent results on this browser</summary>
@@ -446,8 +525,163 @@ function pathRank(start, food, blocked) {
     return { distance, area: visited.size };
 }
 
+// Set the origin of the deployed HTTPS room service here.
+const defaultRoomServer = "";
+
+
+const settingsKey = "neelverse-arcade-room-server-v1";
+const identityKey = "neelverse-arcade-player-v1";
+const nicknameKey = "neelverse-arcade-nickname-v1";
+const localStorageGet = key => {
+    try { return localStorage.getItem(key) || ""; } catch { return ""; }
+};
+const localStorageSet = (key, value) => {
+    try { localStorage.setItem(key, value); } catch { /* Temporary browser session. */ }
+};
+
+const normalizeName = name => name.trim().normalize("NFKC").replace(/\s+/gu, " ").toLowerCase();
+
+function makeToken() {
+    return [...crypto.getRandomValues(new Uint8Array(24))]
+        .map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function validServer(input) {
+    const url = new URL(input);
+    const local = location.protocol === "http:" &&
+        (url.origin === location.origin || /^(localhost|127\.0\.0\.1)$/.test(url.hostname));
+    if ((!local && url.protocol !== "https:") ||
+        url.username || url.password || url.search || url.hash || url.pathname !== "/") {
+        throw new Error("Enter an HTTPS server origin, without a path.");
+    }
+    return url.origin;
+}
+
+class RoomClient {
+    constructor({ onState, onError }) {
+        this.onState = onState;
+        this.onError = onError;
+        this.server = localStorageGet(settingsKey) || defaultRoomServer ||
+            (location.protocol === "http:" ? location.origin : "");
+        this.nickname = localStorageGet(nicknameKey);
+        this.session = null;
+        this.timer = null;
+        this.tokens = new Map();
+        this.version = 0;
+    }
+
+    setServer(value) {
+        const origin = validServer(value.trim());
+        this.leave();
+        this.server = origin;
+        localStorageSet(settingsKey, origin);
+    }
+
+    async get(path, input, { server = this.server, authorized = false } = {}) {
+        if (!server) throw new Error("No room server is configured. Enter a server URL to connect.");
+        const headers = {};
+        if (authorized) {
+            const identity = identityKey + ":" + server;
+            let token = this.tokens.get(server) || localStorageGet(identity);
+            if (!/^[0-9a-f]{48}$/.test(token)) {
+                token = makeToken();
+                localStorageSet(identity, token);
+            }
+            this.tokens.set(server, token);
+            headers.Authorization = "Bearer " + token;
+        }
+        if (input) headers["Content-Type"] = "application/json";
+        let result;
+        try {
+            result = await fetch(server + "/api/" + path, {
+                method: input ? "POST" : "GET", headers,
+                body: input ? JSON.stringify(input) : undefined,
+                signal: AbortSignal.timeout(5000),
+            });
+        } catch {
+            throw new Error("Could not reach the room server.");
+        }
+        const response = await result.json().catch(() => ({}));
+        if (!result.ok) {
+            const error = new Error(response.error || "The room server could not complete that request.");
+            error.status = result.status;
+            throw error;
+        }
+        if (!Object.keys(response).length) throw new Error("The server sent an invalid response.");
+        return response;
+    }
+
+    async enter(game, nickname, code) {
+        const version = this.version;
+        const response = await this.get(code ? "rooms/" + code : "rooms",
+            { action: code ? "join" : "create", game, name: nickname }, { authorized: true });
+        if (version !== this.version) return;
+        this.nickname = nickname;
+        localStorageSet(nicknameKey, nickname);
+        this.accept(response);
+        this.poll(version);
+    }
+
+    async action(action, details = {}) {
+        if (!this.session) return;
+        const version = this.version;
+        const result = await this.get("rooms/" + this.session.code,
+            { action, ...details }, { authorized: true });
+        if (version !== this.version) return;
+        if (action === "rename") {
+            this.nickname = details.name;
+            localStorageSet(nicknameKey, details.name);
+        }
+        this.accept(result);
+    }
+
+    accept(result) {
+        if (this.session && result.revision < this.session.revision) return;
+        this.session = result;
+        this.onState(result);
+    }
+
+    poll(version) {
+        if (version !== this.version || !this.session) return;
+        const speed = this.session.game === "snake" && this.session.phase === "playing"
+            ? 105 : 475;
+        this.timer = setTimeout(async () => {
+            if (version !== this.version || !this.session) return;
+            try {
+                const result = await this.get("rooms/" + this.session.code, null,
+                    { authorized: true });
+                if (version === this.version) this.accept(result);
+            } catch (error) {
+                if (version !== this.version) return;
+                if (error.status === 404 || error.status === 403) {
+                    this.discard();
+                    this.onState(null);
+                }
+                this.onError(error);
+            }
+            this.poll(version);
+        }, speed);
+    }
+
+    discard() {
+        this.version++;
+        clearTimeout(this.timer);
+        this.session = null;
+    }
+
+    leave() {
+        const room = this.session;
+        this.discard();
+        if (room) {
+            this.get("rooms/" + room.code, { action: "leave" },
+                { authorized: true }).catch(() => {});
+        }
+    }
+}
+
 {
 
+const ONLINE = "Online multiplayer";
 const byId = id => document.getElementById(id);
 const modePicker = byId("mode-picker");
 const nameForm = byId("names");
@@ -464,6 +698,10 @@ const reset = byId("reset");
 const historyList = byId("history-list");
 const savedNames = new Map();
 const historyKey = "neelverse-arcade-results-v1";
+const roomEntry = byId("room-entry");
+const roomStatus = byId("online-status");
+const leaderPanel = byId("leaderboard-panel");
+const offlineFile = document.body.classList.contains("offline");
 const arrows = { arrowright: [1, 0], arrowup: [0, -1], arrowleft: [-1, 0], arrowdown: [0, 1] };
 const wasd = { d: [1, 0], w: [0, -1], a: [-1, 0], s: [0, 1] };
 
@@ -474,12 +712,23 @@ let round;
 let timer = null;
 let running = false;
 let history = loadHistory();
+let joining = false;
+let busy = false;
+let onlinePadSeat = null;
+let lastRankedFinish = null;
+let rankingRequest = 0;
 
 const gameTitle = () => game === "tic" ? "Tic-tac-toe" : "Snake";
 const setupKey = () => game + ":" + mode;
 const text = (element, value) => {
     if (element.textContent !== value) element.textContent = value;
 };
+const rooms = new RoomClient({
+    onState: renderOnline,
+    onError: error => text(roomStatus, error.message),
+});
+if (new URLSearchParams(location.search).has("desktop")) document.body.classList.add("desktop");
+if (offlineFile) leaderPanel.hidden = true;
 
 function loadHistory() {
     try {
@@ -524,6 +773,7 @@ function configureGame() {
         button.setAttribute("aria-pressed", String(button.dataset.game === game));
     }
     const modes = game === "tic" ? [LOCAL, COMPUTER] : [SOLO, LOCAL, COMPUTER];
+    if (!offlineFile) modes.push(ONLINE);
     modePicker.replaceChildren(...modes.map(option => {
         const button = document.createElement("button");
         button.type = "button";
@@ -531,16 +781,29 @@ function configureGame() {
         button.setAttribute("aria-pressed", String(mode === option));
         button.addEventListener("click", () => {
             if (mode === option) return;
+            if (mode === ONLINE) rooms.leave();
             mode = option;
             configureGame();
         });
         return button;
     }));
-    const hints = game === "tic"
+    const hints = mode === ONLINE ? "Create a room or join a friend with a six-character code."
+        : game === "tic"
         ? (mode === COMPUTER ? "You play X. The computer plays O." : "Take turns on the same board. Connect three marks to win.")
         : (mode === LOCAL ? "Player 1 uses arrows. Player 2 uses WASD. Touch controls are also available."
             : "Use the arrow keys, WASD or the touch controls. Space starts or pauses.");
     text(byId("hint"), hints);
+    byId("online-rooms").hidden = mode !== ONLINE;
+    if (leaderPanel.open) refreshLeaderboard();
+    if (mode === ONLINE) {
+        nameForm.hidden = true;
+        roomEntry.elements.nickname.value = rooms.nickname;
+        byId("server-form").elements.server.value = rooms.server;
+        byId("server-panel").open = !rooms.server;
+        text(roomStatus, rooms.server ? "" : "Online play needs a room server. Connect one below.");
+        renderOnline(null);
+        return;
+    }
     if (mode === SOLO) {
         names = [];
         beginRound();
@@ -559,6 +822,7 @@ function showNames(focus = false) {
     const [first, second] = savedNames.get(setupKey()) || [];
     firstField.value = first || "";
     secondField.value = second || "";
+    text(byId("name-note"), "Names are optional.");
     if (focus) firstField.focus();
 }
 
@@ -571,6 +835,7 @@ function beginRound() {
     snakeArea.hidden = game !== "snake";
     pause.hidden = game !== "snake";
     scores.hidden = game !== "snake";
+    reset.hidden = false;
     text(reset, game === "tic" ? "New round" : "New run");
     if (game === "tic") {
         round = new TicTacToe();
@@ -586,12 +851,13 @@ function beginRound() {
 
 function drawTic() {
     const cpuTurn = mode === COMPUTER && round.turn === "O" && !round.result;
+    const waitingOnline = mode === ONLINE && rooms.session.seat !== (round.turn === "X" ? 0 : 1);
     for (const [index, button] of Array.from(board.children).entries()) {
         const mark = round.board[index];
         text(button, mark === "X" ? "×" : mark || " ");
         button.className = (mark ? "mark-" + mark.toLowerCase() : "") +
             (round.line?.includes(index) ? " winning" : "");
-        button.setAttribute("aria-disabled", String(Boolean(mark || round.result || cpuTurn)));
+        button.setAttribute("aria-disabled", String(Boolean(mark || round.result || cpuTurn || waitingOnline)));
         button.setAttribute("aria-label",
             "Row " + (Math.floor(index / 3) + 1) + ", column " + (index % 3 + 1) + ": " + (mark || "empty"));
     }
@@ -604,6 +870,13 @@ function drawTic() {
 }
 
 function playTic(index, computer = false) {
+    if (mode === ONLINE) {
+        if (!round.result && !round.board[index] &&
+            rooms.session.seat === (round.turn === "X" ? 0 : 1)) {
+            doRoomAction("move", { index });
+        }
+        return;
+    }
     if (!computer && mode === COMPUTER && round.turn === "O") return;
     if (!round.play(index)) return;
     drawTic();
@@ -620,7 +893,8 @@ function drawPads() {
     const pads = byId("pads");
     pads.replaceChildren();
     round.players.forEach((player, seat) => {
-        if (seat === 1 && mode === COMPUTER) return;
+        if ((seat === 1 && mode === COMPUTER) ||
+            (mode === ONLINE && rooms.session.seat !== seat)) return;
         const group = document.createElement("fieldset");
         group.className = "pad";
         const legend = document.createElement("legend");
@@ -635,7 +909,9 @@ function drawPads() {
             button.textContent = icon;
             button.setAttribute("aria-label", (names[seat] || "Snake") + " " + title);
             button.addEventListener("click", () => {
-                if (running) round.steer(arrows[id], seat);
+                if (mode === ONLINE && rooms.session.phase === "playing") {
+                    steerOnline(id);
+                } else if (running) round.steer(arrows[id], seat);
             });
             group.append(button);
         }
@@ -713,6 +989,123 @@ function toggleSnake() {
     timer = setTimeout(tick, round.delay);
 }
 
+function renderOnline(state) {
+    if (mode !== ONLINE) return;
+    roomEntry.hidden = Boolean(state);
+    byId("room-lobby").hidden = !state;
+    byId("server-panel").hidden = Boolean(state);
+    byId("play-area").hidden = !state?.board;
+    if (!state) {
+        onlinePadSeat = null;
+        return;
+    }
+    text(byId("room-code"), state.code);
+    names = state.seats.map(seat => seat.name);
+    const roster = byId("room-seats");
+    const labels = state.seats.map((seat, i) => seat.name + (i === state.seat ? " (you)" : "") +
+        (state.phase !== "playing" && seat.ready ? " · Ready" : ""));
+    if (labels.length < 2) labels.push("Waiting for another player");
+    if (JSON.stringify(labels) !== roster.dataset.labels) {
+        roster.dataset.labels = JSON.stringify(labels);
+        roster.replaceChildren(...labels.map(label => {
+            const item = document.createElement("li");
+            item.textContent = label;
+            return item;
+        }));
+    }
+    const ready = byId("room-ready");
+    ready.hidden = state.phase === "playing" || state.seats.length < 2;
+    ready.disabled = Boolean(state.seats[state.seat]?.ready);
+    text(ready, ready.disabled ? "Ready" : state.phase === "finished" ? "Ready for rematch" : "Ready");
+    byId("rename-choice").hidden = state.phase === "playing";
+    if (state.phase === "playing") byId("rename-form").hidden = true;
+    if (!state.board) return;
+
+    round = state.board;
+    board.hidden = state.game !== "tic";
+    snakeArea.hidden = state.game !== "snake";
+    scores.hidden = state.game !== "snake";
+    pause.hidden = reset.hidden = byId("edit-names").hidden = true;
+    if (state.game === "tic") {
+        drawTic();
+    } else {
+        if (onlinePadSeat !== state.seat) {
+            onlinePadSeat = state.seat;
+            drawPads();
+        }
+        drawSnake();
+        const { outcome } = state;
+        const remaining = Math.max(0, Math.ceil((state.startsAt - state.now) / 1000));
+        text(status, outcome ? (outcome.winner === "Draw" ? "Draw" : names[outcome.winner] + " wins")
+            : remaining ? "Starting in " + remaining : "In play");
+    }
+    if (state.outcome && lastRankedFinish !== state.outcome.ended) {
+        lastRankedFinish = state.outcome.ended;
+        if (leaderPanel.open) refreshLeaderboard();
+    }
+}
+
+async function doRoomAction(action, values = {}) {
+    if (busy) return false;
+    busy = true;
+    text(roomStatus, "");
+    try {
+        await rooms.action(action, values);
+        return true;
+    } catch (error) {
+        text(roomStatus, error.message);
+        return false;
+    } finally {
+        busy = false;
+    }
+}
+
+const steerOnline = direction => doRoomAction("steer", { direction: direction.replace("arrow", "") });
+
+function selectRoomAction(join) {
+    joining = join;
+    byId("create-choice").setAttribute("aria-pressed", String(!join));
+    byId("join-choice").setAttribute("aria-pressed", String(join));
+    byId("code-label").hidden = !join;
+    roomEntry.elements.code.required = join;
+    text(byId("enter-room"), join ? "Join room" : "Create room");
+    text(roomStatus, rooms.server ? "" : "Online play needs a room server. Connect one below.");
+}
+
+async function refreshLeaderboard() {
+    const request = ++rankingRequest;
+    const selectedGame = game;
+    const table = byId("leaderboard-table");
+    const result = byId("leaderboard-status");
+    text(result, "Loading " + gameTitle() + " rankings…");
+    table.hidden = true;
+    try {
+        const response = await rooms.get("leaderboard?game=" + selectedGame);
+        if (request !== rankingRequest) return;
+        text(result, response.rows.length ? gameTitle() + " rankings" : "No completed " + gameTitle() + " matches yet.");
+        table.hidden = !response.rows.length;
+        byId("leader-score").hidden = selectedGame === "tic";
+        byId("leaderboard-body").replaceChildren(...response.rows.map((row, index) => {
+            const tr = document.createElement("tr");
+            const values = [index + 1, row.name, row.wins, row.draws, row.played];
+            if (selectedGame === "snake") values.push(row.best_score);
+            values.forEach((value, i) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                if (i === 1) {
+                    const tag = document.createElement("small");
+                    tag.textContent = "#" + row.tag;
+                    cell.append(tag);
+                }
+                tr.append(cell);
+            });
+            return tr;
+        }));
+    } catch (error) {
+        if (request === rankingRequest) text(result, error.message);
+    }
+}
+
 for (let index = 0; index < 9; index++) {
     const button = document.createElement("button");
     button.type = "button";
@@ -723,6 +1116,7 @@ for (let index = 0; index < 9; index++) {
 for (const button of document.querySelectorAll("[data-game]")) {
     button.addEventListener("click", () => {
         if (game === button.dataset.game) return;
+        if (mode === ONLINE) rooms.leave();
         game = button.dataset.game;
         mode = game === "tic" ? LOCAL : SOLO;
         configureGame();
@@ -733,6 +1127,11 @@ nameForm.addEventListener("submit", event => {
     event.preventDefault();
     const first = firstField.value.trim();
     const second = secondField.value.trim();
+    if (mode === LOCAL && normalizeName(first || "Player 1") === normalizeName(second || "Player 2")) {
+        text(byId("name-note"), "Choose a different name for each player.");
+        secondField.focus();
+        return;
+    }
     savedNames.set(setupKey(), [first, mode === LOCAL ? second : ""]);
     names = [
         first || (mode === LOCAL ? "Player 1" : "You"),
@@ -742,12 +1141,91 @@ nameForm.addEventListener("submit", event => {
     (game === "tic" ? board.firstElementChild : pause).focus();
 });
 
+byId("create-choice").addEventListener("click", () => selectRoomAction(false));
+byId("join-choice").addEventListener("click", () => selectRoomAction(true));
+roomEntry.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy) return;
+    const code = joining ? roomEntry.elements.code.value.trim().toUpperCase() : "";
+    if (joining && !/^[A-Z2-9]{6}$/.test(code)) {
+        text(roomStatus, "Enter the six-character room code.");
+        return;
+    }
+    busy = true;
+    text(roomStatus, "Connecting…");
+    try {
+        await rooms.enter(game, roomEntry.elements.nickname.value.trim(), code);
+        text(roomStatus, "");
+    } catch (error) {
+        text(roomStatus, error.message);
+    } finally {
+        busy = false;
+    }
+});
+byId("room-ready").addEventListener("click", () => doRoomAction("ready"));
+byId("leave-room").addEventListener("click", () => {
+    rooms.leave();
+    byId("rename-form").hidden = true;
+    roomEntry.elements.nickname.value = rooms.nickname;
+    text(roomStatus, "");
+    renderOnline(null);
+});
+byId("rename-choice").addEventListener("click", () => {
+    const form = byId("rename-form");
+    form.hidden = !form.hidden;
+    if (!form.hidden) {
+        form.elements.nickname.value = names[rooms.session.seat];
+        form.elements.nickname.focus();
+    }
+});
+byId("rename-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (await doRoomAction("rename", { name: event.currentTarget.elements.nickname.value.trim() })) {
+        byId("rename-form").hidden = true;
+        onlinePadSeat = null;
+    }
+});
+byId("copy-code").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(rooms.session.code);
+        text(roomStatus, "Room code copied.");
+    } catch {
+        text(roomStatus, "Share this code: " + rooms.session.code);
+    }
+});
+byId("server-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        rooms.setServer(event.currentTarget.elements.server.value);
+        await rooms.get("health");
+        text(roomStatus, "Room server connected.");
+        byId("server-panel").open = false;
+        if (leaderPanel.open) refreshLeaderboard();
+    } catch (error) {
+        text(roomStatus, error.message);
+    }
+});
+leaderPanel.addEventListener("toggle", () => {
+    if (leaderPanel.open) refreshLeaderboard();
+});
+byId("refresh-leaderboard").addEventListener("click", refreshLeaderboard);
+
 reset.addEventListener("click", beginRound);
 pause.addEventListener("click", toggleSnake);
 byId("edit-names").addEventListener("click", () => showNames(true));
 document.addEventListener("keydown", event => {
     if (game !== "snake" || !nameForm.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
+    if (mode === ONLINE) {
+        if (rooms.session?.phase === "playing" && !event.target.closest?.("input, textarea")) {
+            const id = arrows[key] ? key : ({ w: "arrowup", a: "arrowleft", s: "arrowdown", d: "arrowright" })[key];
+            if (id) {
+                event.preventDefault();
+                if (!event.repeat) steerOnline(id);
+            }
+        }
+        return;
+    }
     if (key === " " && !event.target.closest?.("button, summary, a")) {
         event.preventDefault();
         if (!event.repeat) toggleSnake();

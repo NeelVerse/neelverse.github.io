@@ -18,7 +18,7 @@
         <section class="intro">
             <div>
                 <h1>Arcade Lab</h1>
-                <p>Play Tic-tac-toe and Snake in your browser. Share a device with a friend or challenge the computer.</p>
+                <p>Play Tic-tac-toe and Snake. Share a device, challenge the computer, or meet a friend in an online room.</p>
                 <div class="downloads">
                     <a class="button primary" href="Arcade_Lab_Windows.zip" download>Download Windows ZIP</a>
                     <a class="button secondary" href="Arcade_Lab_Offline.html" download>Download offline game</a>
@@ -62,9 +62,52 @@
                     </div>
                     <div class="actions">
                         <button class="button primary" type="submit">Play</button>
-                        <p class="hint">Names are optional.</p>
+                        <p class="hint" id="name-note" role="status">Names are optional.</p>
                     </div>
                 </form>
+
+                <section id="online-rooms" class="rooms" hidden aria-label="Online rooms">
+                    <form id="room-entry" class="room-card">
+                        <div class="mode-picker" role="group" aria-label="Room action">
+                            <button type="button" id="create-choice" aria-pressed="true">Create room</button>
+                            <button type="button" id="join-choice" aria-pressed="false">Join room</button>
+                        </div>
+                        <div class="name-fields">
+                            <label>Nickname<input type="text" name="nickname" maxlength="24" required autocomplete="off"></label>
+                            <label id="code-label" hidden>Room code<input type="text" name="code" maxlength="6"
+                                   autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+                        </div>
+                        <p class="hint">Use a nickname. It appears on the leaderboard after a finished match.</p>
+                        <button class="button primary" id="enter-room" type="submit">Create room</button>
+                    </form>
+                    <div id="room-lobby" class="room-card" hidden>
+                        <div class="room-bar">
+                            <div><span class="room-label">Room code</span><strong id="room-code"></strong></div>
+                            <div class="actions">
+                                <button id="copy-code" class="button secondary" type="button">Copy code</button>
+                                <button id="leave-room" class="button secondary" type="button">Leave room</button>
+                            </div>
+                        </div>
+                        <ul id="room-seats" class="room-seats"></ul>
+                        <div class="actions">
+                            <button id="room-ready" class="button primary" type="button">Ready</button>
+                            <button id="rename-choice" class="button secondary" type="button">Change nickname</button>
+                        </div>
+                        <form id="rename-form" class="name-fields" hidden>
+                            <label>New nickname<input type="text" name="nickname" maxlength="24" required autocomplete="off"></label>
+                            <button class="button primary" type="submit">Save nickname</button>
+                        </form>
+                    </div>
+                    <p id="online-status" class="hint" role="status"></p>
+                    <details id="server-panel">
+                        <summary>Room server settings</summary>
+                        <form id="server-form" class="name-fields">
+                            <label>Server origin<input name="server" type="url" required
+                                   placeholder="https://your-room-server.example"></label>
+                            <button class="button secondary" type="submit">Connect</button>
+                        </form>
+                    </details>
+                </section>
 
                 <div id="play-area" hidden>
                     <div class="game-toolbar">
@@ -87,6 +130,22 @@
                 <noscript><p>Enable JavaScript to play here, or use the Windows download.</p></noscript>
             </div>
         </section>
+
+        <details class="history" id="leaderboard-panel">
+            <summary>Global leaderboard</summary>
+            <p class="hint">Rankings are shared by everyone using the same room server and count completed online matches.</p>
+            <div class="actions">
+                <button class="button secondary" id="refresh-leaderboard" type="button">Refresh rankings</button>
+                <p id="leaderboard-status" class="hint" role="status"></p>
+            </div>
+            <div class="leaderboard-scroll">
+                <table hidden id="leaderboard-table">
+                    <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Wins</th>
+                        <th scope="col">Draws</th><th scope="col">Played</th><th scope="col" id="leader-score">Best score</th></tr></thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </details>
 
         <details class="history">
             <summary>Recent results on this browser</summary>
