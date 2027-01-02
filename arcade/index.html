@@ -34,7 +34,13 @@
             </div>
         </section>
 
-        <section class="arcade" aria-labelledby="game-title">
+        <nav class="view-nav" aria-label="Arcade">
+            <a href="#play" data-view="play" aria-current="page">Play</a>
+            <a href="#leaderboard" data-view="leaderboard">Leaderboard</a>
+            <a href="#records" data-view="records">Records</a>
+        </nav>
+
+        <section class="arcade" id="play" aria-labelledby="game-title">
             <aside class="library" aria-label="Choose a game">
                 <button class="game-card" type="button" data-game="tic" aria-pressed="true">
                     <span class="game-icon" aria-hidden="true">×○</span>
@@ -131,13 +137,23 @@
             </div>
         </section>
 
-        <details class="history" id="leaderboard-panel">
-            <summary>Global leaderboard</summary>
-            <p class="hint">Rankings are shared by everyone using the same room server and count completed online matches.</p>
-            <div class="actions">
+        <section class="scorecard" id="leaderboard-panel" aria-labelledby="leaderboard-title" hidden>
+            <header class="scorecard-header">
+                <div>
+                    <h2 id="leaderboard-title">Global leaderboard</h2>
+                    <p class="hint">Completed online matches from the room server you use.</p>
+                </div>
                 <button class="button secondary" id="refresh-leaderboard" type="button">Refresh rankings</button>
-                <p id="leaderboard-status" class="hint" role="status"></p>
+            </header>
+            <div class="scorecard-controls">
+                <div class="mode-picker" role="group" aria-label="Rankings game">
+                    <button type="button" data-rank-game="tic" aria-pressed="true">Tic-tac-toe</button>
+                    <button type="button" data-rank-game="snake" aria-pressed="false">Snake</button>
+                </div>
+                <button class="button secondary" id="open-server" type="button">Room server settings</button>
             </div>
+            <p id="leaderboard-status" class="scorecard-status" role="status"></p>
+            <div class="rank-cards" id="rank-cards" hidden></div>
             <div class="leaderboard-scroll">
                 <table hidden id="leaderboard-table">
                     <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Wins</th>
@@ -145,12 +161,30 @@
                     <tbody id="leaderboard-body"></tbody>
                 </table>
             </div>
-        </details>
+        </section>
 
-        <details class="history">
-            <summary>Recent results on this browser</summary>
+        <section class="scorecard" id="records" aria-labelledby="records-title" hidden>
+            <header class="scorecard-header">
+                <div>
+                    <h2 id="records-title">Play records</h2>
+                    <p class="hint">Your latest 10 local results in this browser.</p>
+                </div>
+            </header>
+            <div class="rank-cards record-summary">
+                <div class="rank-card"><span>Recent results</span><strong id="record-count">0</strong></div>
+                <div class="rank-card"><span>Tic-tac-toe rounds</span><strong id="tic-count">0</strong></div>
+                <div class="rank-card"><span>Best recent Snake score</span><strong id="snake-best">—</strong></div>
+            </div>
+            <div class="scorecard-controls">
+                <div class="mode-picker" role="group" aria-label="Filter play records">
+                    <button type="button" data-record-game="all" aria-pressed="true">All games</button>
+                    <button type="button" data-record-game="tic" aria-pressed="false">Tic-tac-toe</button>
+                    <button type="button" data-record-game="snake" aria-pressed="false">Snake</button>
+                </div>
+            </div>
+            <p class="scorecard-status" id="history-status" role="status" hidden></p>
             <ul id="history-list"></ul>
-        </details>
+        </section>
     </main>
     <script type="module" src="arcade.js"></script>
 </body>

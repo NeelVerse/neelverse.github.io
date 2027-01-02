@@ -48,36 +48,96 @@ const rooms = new RoomClient({
     onError: error => text(roomStatus, error.message),
 });
 if (new URLSearchParams(location.search).has("desktop")) document.body.classList.add("desktop");
-if (offlineFile) leaderPanel.hidden = true;
+let currentView = "play";
+let rankingGame = "tic";
+let recordGame = "all";
+if (offlineFile) document.querySelector('[data-view="leaderboard"]').hidden = true;
 
 function loadHistory() {
     try {
         const entries = JSON.parse(localStorage.getItem(historyKey) || "[]");
-        return Array.isArray(entries)
-            ? entries.filter(item => typeof item === "string").slice(0, 10)
-            : [];
+        if (!Array.isArray(entries)) return [];
+        return entries.map(entry => {
+            if (typeof entry !== "string") return entry;
+            const [title, mode, ...parts] = entry.split(" · ");
+            let result = parts.pop();
+            let score;
+            if (title === "Snake" && /^\d+(?:-\d+)?$/.test(result)) {
+                score = Number(result.split("-")[0]);
+                result = parts.pop() + " · " + result;
+            }
+            return { title, mode, players: parts.join(" · "), result: result || entry, score };
+        }).filter(entry => entry && typeof entry.title === "string" &&
+            typeof entry.result === "string" &&
+            (entry.time === undefined || Number.isFinite(entry.time))).slice(0, 10);
     } catch {
         return [];
     }
 }
 
 function showHistory() {
-    historyList.replaceChildren(...(history.length ? history : ["No finished games yet."]).map(entry => {
+    const ticEntries = history.filter(entry => entry.title === "Tic-tac-toe");
+    const snakeEntries = history.filter(entry => entry.title === "Snake");
+    const scores = snakeEntries.map(entry => entry.score ?? Number(entry.result.match(/score (\d+)/i)?.[1]))
+        .filter(Number.isFinite);
+    text(byId("record-count"), String(history.length));
+    text(byId("tic-count"), String(ticEntries.length));
+    text(byId("snake-best"), scores.length ? String(Math.max(...scores)) : "—");
+    const visible = recordGame === "tic" ? ticEntries : recordGame === "snake" ? snakeEntries : history;
+    const empty = byId("history-status");
+    empty.hidden = visible.length > 0;
+    text(empty, history.length ? "No saved results for this game." : "Finish a local match or run to start your records.");
+    historyList.replaceChildren(...visible.map(entry => {
         const item = document.createElement("li");
-        item.textContent = entry;
+        const gameLabel = document.createElement("strong");
+        gameLabel.className = entry.title === "Snake" ? "record-snake" : "record-tic";
+        gameLabel.textContent = entry.title;
+        const detail = document.createElement("div");
+        const result = document.createElement("strong");
+        result.textContent = entry.result;
+        const meta = document.createElement("small");
+        meta.textContent = [entry.mode, entry.players].filter(Boolean).join(" · ");
+        detail.append(result, meta);
+        item.append(gameLabel, detail);
+        if (typeof entry.time === "number") {
+            const time = document.createElement("time");
+            const date = new Date(entry.time);
+            time.dateTime = date.toISOString();
+            time.textContent = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"}).format(date);
+            item.append(time);
+        }
         return item;
     }));
 }
 
 function saveResult(result) {
-    const players = names.length > 1 ? " · " + names.join(" vs ") : "";
-    history = [gameTitle() + " · " + mode + players + " · " + result, ...history].slice(0, 10);
+    const players = names.length > 1 ? names.join(" vs ") : "";
+    const score = game === "snake" ? round.players[0].score : null;
+    history = [{ title: gameTitle(), mode, players, result, score, time: Date.now() }, ...history].slice(0, 10);
     try {
         localStorage.setItem(historyKey, JSON.stringify(history));
     } catch {
         // Storage can be disabled. The current session still shows results.
     }
     showHistory();
+}
+
+function setView(view) {
+    if (!["play", "leaderboard", "records"].includes(view) || (offlineFile && view === "leaderboard")) {
+        view = "play";
+    }
+    if (view !== "play" && running) toggleSnake();
+    if (currentView === "play" && view === "leaderboard") rankingGame = game;
+    currentView = view;
+    for (const link of document.querySelectorAll("[data-view]")) {
+        if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    }
+    byId("play").hidden = view !== "play";
+    leaderPanel.hidden = view !== "leaderboard";
+    byId("records").hidden = view !== "records";
+    if (view === "leaderboard") refreshLeaderboard();
+    if (view === "records") showHistory();
 }
 
 function cancelClock() {
@@ -114,7 +174,6 @@ function configureGame() {
             : "Use the arrow keys, WASD or the touch controls. Space starts or pauses.");
     text(byId("hint"), hints);
     byId("online-rooms").hidden = mode !== ONLINE;
-    if (leaderPanel.open) refreshLeaderboard();
     if (mode === ONLINE) {
         nameForm.hidden = true;
         roomEntry.elements.nickname.value = rooms.nickname;
@@ -361,8 +420,7 @@ function renderOnline(state) {
     }
     if (state.outcome && lastRankedFinish !== state.outcome.ended) {
         lastRankedFinish = state.outcome.ended;
-        if (leaderPanel.open) refreshLeaderboard();
-    }
+        }
 }
 
 async function doRoomAction(action, values = {}) {
@@ -394,7 +452,13 @@ function selectRoomAction(join) {
 
 async function refreshLeaderboard() {
     const request = ++rankingRequest;
-    const selectedGame = game;
+    const selectedGame = rankingGame;
+    const title = selectedGame === "tic" ? "Tic-tac-toe" : "Snake";
+    const podium = byId("rank-cards");
+    podium.hidden = true;
+    for (const button of document.querySelectorAll("[data-rank-game]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.rankGame === selectedGame));
+    }
     const table = byId("leaderboard-table");
     const result = byId("leaderboard-status");
     text(result, "Loading " + gameTitle() + " rankings…");
@@ -402,7 +466,20 @@ async function refreshLeaderboard() {
     try {
         const response = await rooms.get("leaderboard?game=" + selectedGame);
         if (request !== rankingRequest) return;
-        text(result, response.rows.length ? gameTitle() + " rankings" : "No completed " + gameTitle() + " matches yet.");
+        text(result, response.rows.length ? title + " · Ranked by wins" : "No completed " + title + " matches on this server yet.");
+        podium.replaceChildren(...response.rows.slice(0, 3).map((row, i) => {
+            const card = document.createElement("div");
+            card.className = "rank-card";
+            const place = document.createElement("span");
+            place.textContent = ["1st place", "2nd place", "3rd place"][i];
+            const name = document.createElement("strong");
+            name.textContent = row.name;
+            const stat = document.createElement("small");
+            stat.textContent = row.wins + (row.wins === 1 ? " win" : " wins");
+            card.append(place, name, stat);
+            return card;
+        }));
+        podium.hidden = !response.rows.length;
         table.hidden = !response.rows.length;
         byId("leader-score").hidden = selectedGame === "tic";
         byId("leaderboard-body").replaceChildren(...response.rows.map((row, index) => {
@@ -520,21 +597,51 @@ byId("server-form").addEventListener("submit", async event => {
         await rooms.get("health");
         text(roomStatus, "Room server connected.");
         byId("server-panel").open = false;
-        if (leaderPanel.open) refreshLeaderboard();
     } catch (error) {
         text(roomStatus, error.message);
     }
 });
-leaderPanel.addEventListener("toggle", () => {
-    if (leaderPanel.open) refreshLeaderboard();
-});
+for (const link of document.querySelectorAll("[data-view]")) {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        if (location.hash !== link.hash) window.history.pushState(null, "", link.hash);
+        setView(link.dataset.view);
+        if (window.scrollY > link.parentElement.offsetTop) link.parentElement.scrollIntoView();
+    });
+}
+window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
 byId("refresh-leaderboard").addEventListener("click", refreshLeaderboard);
+for (const button of document.querySelectorAll("[data-rank-game]")) {
+    button.addEventListener("click", () => {
+        rankingGame = button.dataset.rankGame;
+        refreshLeaderboard();
+    });
+}
+for (const button of document.querySelectorAll("[data-record-game]")) {
+    button.addEventListener("click", () => {
+        recordGame = button.dataset.recordGame;
+        for (const option of document.querySelectorAll("[data-record-game]")) {
+            option.setAttribute("aria-pressed", String(option === button));
+        }
+        showHistory();
+    });
+}
+byId("open-server").addEventListener("click", () => {
+    if (mode !== ONLINE) {
+        mode = ONLINE;
+        configureGame();
+    }
+    window.history.pushState(null, "", "#play");
+    setView("play");
+    byId("server-panel").open = true;
+    byId("server-form").elements.server.focus();
+});
 
 reset.addEventListener("click", beginRound);
 pause.addEventListener("click", toggleSnake);
 byId("edit-names").addEventListener("click", () => showNames(true));
 document.addEventListener("keydown", event => {
-    if (game !== "snake" || !nameForm.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (currentView !== "play" || game !== "snake" || !nameForm.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (mode === ONLINE) {
         if (rooms.session?.phase === "playing" && !event.target.closest?.("input, textarea")) {
@@ -563,3 +670,4 @@ document.addEventListener("visibilitychange", () => {
 
 showHistory();
 configureGame();
+setView(location.hash.slice(1));

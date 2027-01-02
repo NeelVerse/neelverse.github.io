@@ -182,6 +182,129 @@ canvas {
     .game-card { margin: 0; padding: 7px; gap: 6px; }
     .game-icon { width: 26px; height: 26px; flex-basis: 26px; }
 }
+
+/* Brass and jade surfaces */
+body {
+    background: radial-gradient(ellipse at 50% 0, #292016 0, transparent 760px), var(--bg);
+    min-height: 100vh;
+}
+.site-header, .shell { width: min(1180px, calc(100% - 48px)); }
+.site-header { border-color: #55422c; }
+.intro { grid-template-columns: 1.2fr 1fr; gap: clamp(16px, 5vw, 70px); padding-block: 24px 30px; }
+h1 { letter-spacing: -.055em; text-shadow: 0 5px 22px #0009; }
+.intro-art {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: 260px; border-radius: 18px; border: 1px solid #625033;
+    background: radial-gradient(ellipse at 51% 40%, #7254376b, transparent 62%),
+        repeating-linear-gradient(127deg, #e4bf780b 0 1px, transparent 1px 12px),
+        linear-gradient(135deg, #18130f, #2c2015 53%, #18231c);
+    box-shadow: inset 0 0 0 5px #100d0a66, 0 18px 40px #0006;
+}
+.intro-art::before, .intro-art::after {
+    content: ""; position: absolute; inset: 11px; pointer-events: none;
+    border: 1px solid #d5af6b4a; border-radius: 11px; z-index: -1;
+}
+.intro-art::after { inset: 17px; border-color: #c7baaa1e; }
+.art-grid {
+    width: 172px; gap: 6px; padding: 10px;
+    background: linear-gradient(145deg, #826340, #2f2015 57%, #6a4d2d);
+    border: 1px solid #bc9a65; border-radius: 13px;
+    box-shadow: inset 0 0 0 3px #211911, 0 9px 0 #17110c, 12px 24px 34px #000b;
+    transform: rotate(-9deg); text-shadow: 0 4px 2px #0008;
+}
+.art-grid span, .art-grid span:nth-child(n) {
+    border: 1px solid #6d5134; border-radius: 5px;
+    background: linear-gradient(142deg, #3e2b1d, #172019 110%);
+    box-shadow: inset 0 2px 2px #e4bf7827, inset 0 -3px 2px #0006;
+}
+.primary {
+    background: linear-gradient(150deg, #f3d399, #d7aa5d);
+    box-shadow: inset 0 1px #fff5, 0 4px 14px #0004;
+}
+.view-nav {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 5px;
+    border: 1px solid #59482e; border-radius: 10px; background: #17120e;
+    width: fit-content; margin-bottom: 18px;
+}
+.view-nav a {
+    min-height: 42px; padding: 10px clamp(10px, 2vw, 23px); border-radius: 6px;
+    color: var(--quiet); text-decoration: none; font-size: .9rem; font-weight: 650;
+}
+.view-nav a:hover { color: var(--paper); background: #251c14; }
+.view-nav a[aria-current="page"] {
+    background: linear-gradient(140deg, #46331d, #2c2116);
+    color: var(--gold); box-shadow: inset 0 0 0 1px #806039;
+}
+.arcade, .scorecard {
+    border: 1px solid #5c4930; border-radius: 16px;
+    background: radial-gradient(ellipse at 25% 0, #2a2117, transparent 65%), var(--panel);
+    box-shadow: 0 14px 35px #0005;
+}
+.library { padding-top: 24px; }
+.arena { padding: clamp(16px, 3vw, 32px); }
+.arena h2, .scorecard h2 { color: var(--gold); }
+.names, .game-toolbar {
+    background: #110e0cb0; border: 1px solid #4c3b29; border-radius: 11px; padding: 15px;
+}
+.game-toolbar { align-items: center; }
+.board {
+    padding: 10px; border: 1px solid #735936; border-radius: 13px;
+    background: linear-gradient(145deg, #44311f, #21170f, #382919);
+    box-shadow: inset 0 0 0 3px #211910, 0 12px 22px #0005;
+}
+.board button {
+    background: linear-gradient(150deg, #332719, #1b1612);
+    box-shadow: inset 0 1px #e4bf7830, inset 0 -4px #07050355;
+    text-shadow: 0 4px 3px #0009;
+}
+.board .winning { background: linear-gradient(150deg, #5f461f, #3b2c18); }
+canvas { border: 2px solid #5f745e; box-shadow: 0 0 0 4px #1c2a21, 0 10px 22px #0006; }
+.scorecard { padding: clamp(16px, 3vw, 32px); }
+.scorecard-header, .scorecard-controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.scorecard-header .hint { margin-bottom: 0; }
+.scorecard-controls { margin-block: 22px 12px; }
+.scorecard-controls .mode-picker { margin: 0; }
+.scorecard-status { color: var(--quiet); margin: 12px 0 16px; overflow-wrap: anywhere; }
+.rank-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block: 16px; }
+.rank-card {
+    display: grid; align-content: start; gap: 7px; min-width: 0;
+    padding: 14px 16px; border: 1px solid #514431; border-radius: 10px;
+    background: linear-gradient(145deg, #2e251a, #17130f);
+}
+.rank-card:first-child { border-color: #94713d; background: linear-gradient(145deg, #47341b, #211a12); }
+.rank-card:nth-child(2) { border-color: #536a59; background: linear-gradient(145deg, #29392e, #161d18); }
+.rank-card span, .rank-card small { color: var(--quiet); font-size: .86rem; overflow-wrap: anywhere; }
+.rank-card strong { font: 1.48rem Georgia, serif; color: var(--gold); overflow-wrap: anywhere; }
+.rank-card:nth-child(2) strong { color: var(--sage); }
+.leaderboard-scroll:has(table:not([hidden])) { border: 1px solid var(--line); border-radius: 8px; }
+#leaderboard-table { margin: 0; background: #18130f; }
+#leaderboard-table th, #leaderboard-table td { padding: 12px; }
+#leaderboard-table th { background: #302319; }
+#leaderboard-table tbody tr:nth-child(even) { background: #221a13; }
+#leaderboard-table tbody tr:last-child td { border-bottom: 0; }
+#history-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+#history-list li {
+    display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 12px;
+    border: 1px solid var(--line); border-radius: 7px; padding: 12px 14px; background: #17130f;
+    overflow-wrap: anywhere;
+}
+#history-list small, #history-list time { display: block; color: var(--quiet); font-size: .83rem; margin-top: 3px; }
+.record-tic { color: var(--gold); }
+.record-snake { color: var(--sage); }
+@media (max-width: 720px) {
+    .site-header, .shell { width: calc(100% - 28px); }
+    .intro { grid-template-columns: 1fr; gap: 15px; }
+    .intro-art { display: grid; min-height: 118px; }
+    .art-grid { width: 90px; gap: 3px; padding: 5px; border-radius: 8px; font-size: 1.3rem; }
+    .library { padding-top: 8px; }
+    .rank-cards { gap: 5px; }
+    .rank-card { padding: 9px 7px; }
+    .rank-card strong { font-size: 1.13rem; }
+    #history-list li { grid-template-columns: auto 1fr; gap: 6px 10px; }
+    #history-list time { grid-column: 2; }
+}
 </style>
 </head>
 <body class="offline">
@@ -209,7 +332,13 @@ canvas {
             </div>
         </section>
 
-        <section class="arcade" aria-labelledby="game-title">
+        <nav class="view-nav" aria-label="Arcade">
+            <a href="#play" data-view="play" aria-current="page">Play</a>
+            <a href="#leaderboard" data-view="leaderboard">Leaderboard</a>
+            <a href="#records" data-view="records">Records</a>
+        </nav>
+
+        <section class="arcade" id="play" aria-labelledby="game-title">
             <aside class="library" aria-label="Choose a game">
                 <button class="game-card" type="button" data-game="tic" aria-pressed="true">
                     <span class="game-icon" aria-hidden="true">×○</span>
@@ -306,13 +435,23 @@ canvas {
             </div>
         </section>
 
-        <details class="history" id="leaderboard-panel">
-            <summary>Global leaderboard</summary>
-            <p class="hint">Rankings are shared by everyone using the same room server and count completed online matches.</p>
-            <div class="actions">
+        <section class="scorecard" id="leaderboard-panel" aria-labelledby="leaderboard-title" hidden>
+            <header class="scorecard-header">
+                <div>
+                    <h2 id="leaderboard-title">Global leaderboard</h2>
+                    <p class="hint">Completed online matches from the room server you use.</p>
+                </div>
                 <button class="button secondary" id="refresh-leaderboard" type="button">Refresh rankings</button>
-                <p id="leaderboard-status" class="hint" role="status"></p>
+            </header>
+            <div class="scorecard-controls">
+                <div class="mode-picker" role="group" aria-label="Rankings game">
+                    <button type="button" data-rank-game="tic" aria-pressed="true">Tic-tac-toe</button>
+                    <button type="button" data-rank-game="snake" aria-pressed="false">Snake</button>
+                </div>
+                <button class="button secondary" id="open-server" type="button">Room server settings</button>
             </div>
+            <p id="leaderboard-status" class="scorecard-status" role="status"></p>
+            <div class="rank-cards" id="rank-cards" hidden></div>
             <div class="leaderboard-scroll">
                 <table hidden id="leaderboard-table">
                     <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Wins</th>
@@ -320,12 +459,30 @@ canvas {
                     <tbody id="leaderboard-body"></tbody>
                 </table>
             </div>
-        </details>
+        </section>
 
-        <details class="history">
-            <summary>Recent results on this browser</summary>
+        <section class="scorecard" id="records" aria-labelledby="records-title" hidden>
+            <header class="scorecard-header">
+                <div>
+                    <h2 id="records-title">Play records</h2>
+                    <p class="hint">Your latest 10 local results in this browser.</p>
+                </div>
+            </header>
+            <div class="rank-cards record-summary">
+                <div class="rank-card"><span>Recent results</span><strong id="record-count">0</strong></div>
+                <div class="rank-card"><span>Tic-tac-toe rounds</span><strong id="tic-count">0</strong></div>
+                <div class="rank-card"><span>Best recent Snake score</span><strong id="snake-best">—</strong></div>
+            </div>
+            <div class="scorecard-controls">
+                <div class="mode-picker" role="group" aria-label="Filter play records">
+                    <button type="button" data-record-game="all" aria-pressed="true">All games</button>
+                    <button type="button" data-record-game="tic" aria-pressed="false">Tic-tac-toe</button>
+                    <button type="button" data-record-game="snake" aria-pressed="false">Snake</button>
+                </div>
+            </div>
+            <p class="scorecard-status" id="history-status" role="status" hidden></p>
             <ul id="history-list"></ul>
-        </details>
+        </section>
     </main>
 <script>
 const SOLO = "Solo";
@@ -728,36 +885,96 @@ const rooms = new RoomClient({
     onError: error => text(roomStatus, error.message),
 });
 if (new URLSearchParams(location.search).has("desktop")) document.body.classList.add("desktop");
-if (offlineFile) leaderPanel.hidden = true;
+let currentView = "play";
+let rankingGame = "tic";
+let recordGame = "all";
+if (offlineFile) document.querySelector('[data-view="leaderboard"]').hidden = true;
 
 function loadHistory() {
     try {
         const entries = JSON.parse(localStorage.getItem(historyKey) || "[]");
-        return Array.isArray(entries)
-            ? entries.filter(item => typeof item === "string").slice(0, 10)
-            : [];
+        if (!Array.isArray(entries)) return [];
+        return entries.map(entry => {
+            if (typeof entry !== "string") return entry;
+            const [title, mode, ...parts] = entry.split(" · ");
+            let result = parts.pop();
+            let score;
+            if (title === "Snake" && /^\d+(?:-\d+)?$/.test(result)) {
+                score = Number(result.split("-")[0]);
+                result = parts.pop() + " · " + result;
+            }
+            return { title, mode, players: parts.join(" · "), result: result || entry, score };
+        }).filter(entry => entry && typeof entry.title === "string" &&
+            typeof entry.result === "string" &&
+            (entry.time === undefined || Number.isFinite(entry.time))).slice(0, 10);
     } catch {
         return [];
     }
 }
 
 function showHistory() {
-    historyList.replaceChildren(...(history.length ? history : ["No finished games yet."]).map(entry => {
+    const ticEntries = history.filter(entry => entry.title === "Tic-tac-toe");
+    const snakeEntries = history.filter(entry => entry.title === "Snake");
+    const scores = snakeEntries.map(entry => entry.score ?? Number(entry.result.match(/score (\d+)/i)?.[1]))
+        .filter(Number.isFinite);
+    text(byId("record-count"), String(history.length));
+    text(byId("tic-count"), String(ticEntries.length));
+    text(byId("snake-best"), scores.length ? String(Math.max(...scores)) : "—");
+    const visible = recordGame === "tic" ? ticEntries : recordGame === "snake" ? snakeEntries : history;
+    const empty = byId("history-status");
+    empty.hidden = visible.length > 0;
+    text(empty, history.length ? "No saved results for this game." : "Finish a local match or run to start your records.");
+    historyList.replaceChildren(...visible.map(entry => {
         const item = document.createElement("li");
-        item.textContent = entry;
+        const gameLabel = document.createElement("strong");
+        gameLabel.className = entry.title === "Snake" ? "record-snake" : "record-tic";
+        gameLabel.textContent = entry.title;
+        const detail = document.createElement("div");
+        const result = document.createElement("strong");
+        result.textContent = entry.result;
+        const meta = document.createElement("small");
+        meta.textContent = [entry.mode, entry.players].filter(Boolean).join(" · ");
+        detail.append(result, meta);
+        item.append(gameLabel, detail);
+        if (typeof entry.time === "number") {
+            const time = document.createElement("time");
+            const date = new Date(entry.time);
+            time.dateTime = date.toISOString();
+            time.textContent = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"}).format(date);
+            item.append(time);
+        }
         return item;
     }));
 }
 
 function saveResult(result) {
-    const players = names.length > 1 ? " · " + names.join(" vs ") : "";
-    history = [gameTitle() + " · " + mode + players + " · " + result, ...history].slice(0, 10);
+    const players = names.length > 1 ? names.join(" vs ") : "";
+    const score = game === "snake" ? round.players[0].score : null;
+    history = [{ title: gameTitle(), mode, players, result, score, time: Date.now() }, ...history].slice(0, 10);
     try {
         localStorage.setItem(historyKey, JSON.stringify(history));
     } catch {
         // Storage can be disabled. The current session still shows results.
     }
     showHistory();
+}
+
+function setView(view) {
+    if (!["play", "leaderboard", "records"].includes(view) || (offlineFile && view === "leaderboard")) {
+        view = "play";
+    }
+    if (view !== "play" && running) toggleSnake();
+    if (currentView === "play" && view === "leaderboard") rankingGame = game;
+    currentView = view;
+    for (const link of document.querySelectorAll("[data-view]")) {
+        if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    }
+    byId("play").hidden = view !== "play";
+    leaderPanel.hidden = view !== "leaderboard";
+    byId("records").hidden = view !== "records";
+    if (view === "leaderboard") refreshLeaderboard();
+    if (view === "records") showHistory();
 }
 
 function cancelClock() {
@@ -794,7 +1011,6 @@ function configureGame() {
             : "Use the arrow keys, WASD or the touch controls. Space starts or pauses.");
     text(byId("hint"), hints);
     byId("online-rooms").hidden = mode !== ONLINE;
-    if (leaderPanel.open) refreshLeaderboard();
     if (mode === ONLINE) {
         nameForm.hidden = true;
         roomEntry.elements.nickname.value = rooms.nickname;
@@ -1041,8 +1257,7 @@ function renderOnline(state) {
     }
     if (state.outcome && lastRankedFinish !== state.outcome.ended) {
         lastRankedFinish = state.outcome.ended;
-        if (leaderPanel.open) refreshLeaderboard();
-    }
+        }
 }
 
 async function doRoomAction(action, values = {}) {
@@ -1074,7 +1289,13 @@ function selectRoomAction(join) {
 
 async function refreshLeaderboard() {
     const request = ++rankingRequest;
-    const selectedGame = game;
+    const selectedGame = rankingGame;
+    const title = selectedGame === "tic" ? "Tic-tac-toe" : "Snake";
+    const podium = byId("rank-cards");
+    podium.hidden = true;
+    for (const button of document.querySelectorAll("[data-rank-game]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.rankGame === selectedGame));
+    }
     const table = byId("leaderboard-table");
     const result = byId("leaderboard-status");
     text(result, "Loading " + gameTitle() + " rankings…");
@@ -1082,7 +1303,20 @@ async function refreshLeaderboard() {
     try {
         const response = await rooms.get("leaderboard?game=" + selectedGame);
         if (request !== rankingRequest) return;
-        text(result, response.rows.length ? gameTitle() + " rankings" : "No completed " + gameTitle() + " matches yet.");
+        text(result, response.rows.length ? title + " · Ranked by wins" : "No completed " + title + " matches on this server yet.");
+        podium.replaceChildren(...response.rows.slice(0, 3).map((row, i) => {
+            const card = document.createElement("div");
+            card.className = "rank-card";
+            const place = document.createElement("span");
+            place.textContent = ["1st place", "2nd place", "3rd place"][i];
+            const name = document.createElement("strong");
+            name.textContent = row.name;
+            const stat = document.createElement("small");
+            stat.textContent = row.wins + (row.wins === 1 ? " win" : " wins");
+            card.append(place, name, stat);
+            return card;
+        }));
+        podium.hidden = !response.rows.length;
         table.hidden = !response.rows.length;
         byId("leader-score").hidden = selectedGame === "tic";
         byId("leaderboard-body").replaceChildren(...response.rows.map((row, index) => {
@@ -1200,21 +1434,51 @@ byId("server-form").addEventListener("submit", async event => {
         await rooms.get("health");
         text(roomStatus, "Room server connected.");
         byId("server-panel").open = false;
-        if (leaderPanel.open) refreshLeaderboard();
     } catch (error) {
         text(roomStatus, error.message);
     }
 });
-leaderPanel.addEventListener("toggle", () => {
-    if (leaderPanel.open) refreshLeaderboard();
-});
+for (const link of document.querySelectorAll("[data-view]")) {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        if (location.hash !== link.hash) window.history.pushState(null, "", link.hash);
+        setView(link.dataset.view);
+        if (window.scrollY > link.parentElement.offsetTop) link.parentElement.scrollIntoView();
+    });
+}
+window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
 byId("refresh-leaderboard").addEventListener("click", refreshLeaderboard);
+for (const button of document.querySelectorAll("[data-rank-game]")) {
+    button.addEventListener("click", () => {
+        rankingGame = button.dataset.rankGame;
+        refreshLeaderboard();
+    });
+}
+for (const button of document.querySelectorAll("[data-record-game]")) {
+    button.addEventListener("click", () => {
+        recordGame = button.dataset.recordGame;
+        for (const option of document.querySelectorAll("[data-record-game]")) {
+            option.setAttribute("aria-pressed", String(option === button));
+        }
+        showHistory();
+    });
+}
+byId("open-server").addEventListener("click", () => {
+    if (mode !== ONLINE) {
+        mode = ONLINE;
+        configureGame();
+    }
+    window.history.pushState(null, "", "#play");
+    setView("play");
+    byId("server-panel").open = true;
+    byId("server-form").elements.server.focus();
+});
 
 reset.addEventListener("click", beginRound);
 pause.addEventListener("click", toggleSnake);
 byId("edit-names").addEventListener("click", () => showNames(true));
 document.addEventListener("keydown", event => {
-    if (game !== "snake" || !nameForm.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (currentView !== "play" || game !== "snake" || !nameForm.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (mode === ONLINE) {
         if (rooms.session?.phase === "playing" && !event.target.closest?.("input, textarea")) {
@@ -1243,6 +1507,7 @@ document.addEventListener("visibilitychange", () => {
 
 showHistory();
 configureGame();
+setView(location.hash.slice(1));
 
 }
 </script>
